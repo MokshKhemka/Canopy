@@ -1,9 +1,7 @@
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { detailDevice, surfaceTexture } from './device-detail.js'
-import { buildProductExterior } from './product-exterior.js'
-import { createFrameProfiler, batchComponentMeshes, yieldToBrowser } from './render-utils.js'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {surfaceTexture} from './device-detail.js'
+import { createFrameProfiler, createTextTexture, loadCompressedAsset, yieldToBrowser } from './render-utils.js'
 import { createPoseSampler, followProgress, separationTravel, smoothProgress, createPanelPresenter, presentStoryPanels, scrollPageTo } from './motion.js'
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
@@ -32,12 +30,19 @@ const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(31, 1, .1, 40)
 camera.position.set(0, .15, 12)
 camera.lookAt(0, .15, 0)
-const pmrem = new THREE.PMREMGenerator(renderer)
-const environment = new RoomEnvironment()
-scene.environment = pmrem.fromScene(environment, .04).texture
-scene.environmentIntensity = .95
-environment.dispose()
-pmrem.dispose()
+const [modelBuffer,lightingBuffer]=await Promise.all([
+  loadCompressedAsset('assets/veridian.glb.gz'),
+  loadCompressedAsset('assets/studio-light.bin.gz'),
+])
+const lightingSize=new Uint32Array(lightingBuffer,0,2)
+const lighting=new THREE.DataTexture(new Uint16Array(lightingBuffer,8),lightingSize[0],lightingSize[1],THREE.RGBAFormat,THREE.HalfFloatType)
+lighting.mapping=THREE.CubeUVReflectionMapping
+lighting.colorSpace=THREE.LinearSRGBColorSpace
+lighting.minFilter=lighting.magFilter=THREE.LinearFilter
+lighting.generateMipmaps=false
+lighting.needsUpdate=true
+scene.environment=lighting
+scene.environmentIntensity=.95
 scene.add(new THREE.HemisphereLight(0xf9faf6, 0x26302c, .65))
 const key = new THREE.DirectionalLight(0xfff6e8, 3.0)
 key.position.set(-3, 6, 5); scene.add(key)
@@ -46,170 +51,25 @@ rim.position.set(4, 3, -4); scene.add(rim)
 const fill = new THREE.DirectionalLight(0xf7fff5, .85)
 fill.position.set(-4, -2, 4); scene.add(fill)
 
-const mat = {
-  shell: new THREE.MeshPhysicalMaterial({ color: 0x253b2d, roughness: .43, metalness: .06, clearcoat: .25, clearcoatRoughness: .29, bumpMap:surfaceTexture(),bumpScale:.003 }),
-  edge: new THREE.MeshPhysicalMaterial({ color: 0x283a2e, roughness: .27, metalness: .36,clearcoat:.3 }),
-  rubber: new THREE.MeshStandardMaterial({ color: 0x15241e, roughness: .79 }),
-  black: new THREE.MeshStandardMaterial({ color: 0x09110f, roughness: .56, metalness: .15 }),
-  orange: new THREE.MeshPhysicalMaterial({ color: 0xaa512a, roughness: .3, metalness: .15, clearcoat: .45 }),
-  gold: new THREE.MeshStandardMaterial({ color: 0xb59c56, roughness: .26, metalness: .8 }),
-  metal: new THREE.MeshStandardMaterial({ color: 0xaeb9b2, roughness: .21, metalness: .94 }),
-  pcb: new THREE.MeshStandardMaterial({ color: 0x174c35, roughness: .47, metalness: .25 }),
-  trace: new THREE.MeshStandardMaterial({ color: 0x769b63, roughness: .5, metalness: .45 }),
-  solar: new THREE.MeshPhysicalMaterial({ color: 0x102332, roughness: .13, metalness: .33, clearcoat: 1, clearcoatRoughness: .06 }),
-  solarLine: new THREE.MeshStandardMaterial({ color: 0x5e7779, roughness: .3, metalness: .7 }),
-  battery: new THREE.MeshPhysicalMaterial({ color: 0x27545b, roughness: .25, metalness: .3, clearcoat: .5 }),
-  led: new THREE.MeshBasicMaterial({ color: 0xc7df8c }),
-}
 
 const forestImage=document.querySelector('#forest-scene')
 const nightBackground=document.querySelector('.background-night')
 const mossBackground=document.querySelector('.background-moss')
 const progressBar=document.querySelector('.chapter-line i')
 
-function rounded(w, h, d, radius = .05) { return new RoundedBoxGeometry(w, h, d, Math.min(w,h,d)<.08?1:3, Math.min(radius, Math.min(w, h, d) / 2)) }
-function box(parent, w, h, d, material, x = 0, y = 0, z = 0, radius = .02) {
-  const mesh = new THREE.Mesh(rounded(w, h, d, radius), material)
-  mesh.position.set(x, y, z); parent.add(mesh); return mesh
-}
-function cylinder(parent, radius, length, material, x, y, z, axis = 'z', segments = 40) {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length,Math.min(segments,radius<.04?12:radius<.1?24:40)), material)
-  if (axis === 'z') mesh.rotation.x = Math.PI / 2
-  if (axis === 'x') mesh.rotation.z = Math.PI / 2
-  mesh.position.set(x, y, z); parent.add(mesh); return mesh
-}
-function torus(parent, radius, tube, material, x, y, z) {
-  const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 6,radius<.04?16:40), material)
-  mesh.position.set(x, y, z); parent.add(mesh); return mesh
-}
-function line(parent, points, material, radius = .008) {
-  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)))
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, radius, 6, false), material)
-  parent.add(mesh); return mesh
-}
-function screw(parent, x, y, z, small = false) {
-  const r = small ? .027 : .05
-  cylinder(parent, r, .026, mat.metal, x, y, z)
-  torus(parent,r*.78,r*.055,mat.edge,x,y,z+.015)
-  const socket=new THREE.Shape()
-  for(let i=0;i<12;i++){
-    const angle=i*Math.PI/6,rad=r*(i%2?.28:.47)
-    const sx=Math.cos(angle)*rad,sy=Math.sin(angle)*rad
-    i?socket.lineTo(sx,sy):socket.moveTo(sx,sy)
-  }
-  socket.closePath()
-  const cutout=new THREE.Mesh(new THREE.ShapeGeometry(socket),mat.black);cutout.position.set(x,y,z+.016);parent.add(cutout)
-}
-function textTexture(text, color = '#dce6bd', size = 50) {
-  const el = document.createElement('canvas'); el.width = 1024; el.height = 256
-  const ctx = el.getContext('2d')
-  ctx.clearRect(0, 0, el.width, el.height)
-  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.font = `600 ${size}px Arial`; ctx.fillText(text, 512, 128)
-  const tex = new THREE.CanvasTexture(el); tex.colorSpace = THREE.SRGBColorSpace
-  return tex
-}
-function print(parent, text, w, h, x, y, z, color, size) {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: textTexture(text, color, size), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }))
-  mesh.position.set(x, y, z); parent.add(mesh); return mesh
-}
-
-async function createNode() {
-  const group = new THREE.Group()
-  const parts = {}
-  for (const name of ['rear', 'power', 'board', 'cover', 'solar', 'radio']) { parts[name] = new THREE.Group(); group.add(parts[name]) }
-  const {rear, power, board, cover, solar, radio} = parts
-
-  // Rear shell: a recessed tray with a gasket, walls and screw bosses.
-  box(rear, 2.02, 2.8, .23, mat.shell, 0, -.12, -.36, .11)
-  box(rear, 1.77, 2.54, .08, mat.black, 0, -.12, -.21, .035)
-  box(rear, .12, 2.5, .6, mat.shell, -.95, -.12, -.02, .045)
-  box(rear, .12, 2.5, .6, mat.shell, .95, -.12, -.02, .045)
-  box(rear, 1.86, .12, .6, mat.shell, 0, 1.22, -.02, .045)
-  box(rear, 1.86, .12, .6, mat.shell, 0, -1.46, -.02, .045)
-  for (const x of [-.82,.82]) for (const y of [-1.33,1.08]) {
-    cylinder(rear, .09, .45, mat.edge, x, y, -.05)
-    cylinder(rear, .035, .46, mat.black, x, y, -.04)
-  }
-  for (const y of [-.72,.56]) {
-    box(rear, .23, .3, .12, mat.black, -1.06, y, -.27, .035)
-    box(rear, .23, .3, .12, mat.black, 1.06, y, -.27, .035)
-  }
-  // Tree-mount rails sit behind the tray.
-  box(rear, 1.35, .27, .14, mat.rubber, 0, -.85, -.54, .04)
-  box(rear, 1.35, .27, .14, mat.rubber, 0, .65, -.54, .04)
-  await yieldToBrowser()
-
-  // A separate removable battery sled, with cylindrical cells and a short harness.
-  box(power, 1.6, 1.22, .1, mat.black, 0, -.55, -.1, .035)
-  for (const x of [-.42, .05, .52]) {
-    cylinder(power, .205, 1.1, mat.battery, x, -.55, .09, 'y')
-    cylinder(power, .16, .05, mat.metal, x, .02, .09, 'y')
-    cylinder(power, .09, .035, mat.gold, x, .055, .09, 'y')
-    box(power, .27, .05, .08, mat.black, x, -1.14, .1)
-  }
-  line(power, [[-.7,-.4,.18],[-.75,.18,.1],[-.5,.48,.12],[-.12,.5,.16]], mat.orange, .014)
-  line(power, [[-.64,-.45,.16],[-.64,.11,.08],[-.45,.38,.1],[-.1,.39,.15]], mat.black, .014)
-
-  // Circuit board and components. All pins and traces have physical thickness.
-  box(board, 1.61, 1.95, .07, mat.pcb, 0, .13, .18, .035)
-  for (const x of [-.68, .68]) for (const y of [-.71,.97]) screw(board,x,y,.231,true)
-  box(board, .58, .57, .09, mat.black, -.12, .37, .275, .014)
-  print(board, 'ESP32', .65, .2, -.12, .37, .323, '#b6c0a0', 74)
-  print(board, 'S3', .42, .15, -.12, .19, .324, '#b6c0a0', 65)
-  for (let i = 0; i < 10; i++) {
-    const pos = -.36 + i * .053
-    box(board,.015,.085,.025,mat.metal,pos,.704,.262,.003)
-    box(board,.015,.085,.025,mat.metal,pos,.04,.262,.003)
-    box(board,.085,.015,.025,mat.metal,-.45,.13 + i * .052,.262,.003)
-    box(board,.085,.015,.025,mat.metal,.21,.13 + i * .052,.262,.003)
-  }
-  box(board,.45,.35,.06,mat.metal,.38,-.3,.262,.018)
-  print(board,'SX1262',.54,.15,.38,-.3,.3,'#3b4d40',57)
-  for(let i=0;i<13;i++) {
-    const x=-.66+(i%5)*.08, y=-.18-Math.floor(i/5)*.18
-    box(board,.045,.078,.035,i%4?mat.black:mat.gold,x,y,.25,.004)
-  }
-  for(let i=0;i<6;i++) {
-    cylinder(board,.032,.065,mat.metal,.47+i%2*.13,.56+Math.floor(i/2)*.16,.27)
-  }
-  box(board,.34,.14,.1,mat.black,-.32,-.68,.28,.015)
-  for(let i=0;i<5;i++)box(board,.015,.05,.02,mat.gold,-.44+i*.06,-.76,.27,.003)
-  for(let i=0;i<7;i++) {
-    line(board, [[-.65+i*.12,.83,.222],[-.65+i*.12,.76,.222],[-.5+i*.12,.7,.222]],mat.trace,.005)
-    line(board, [[.08+i*.075,-.55,.222],[.08+i*.075,-.66,.222],[-.4+i*.08,-.77,.222]],mat.trace,.004)
-  }
-  print(board,'VERIDIAN // REV 01',1.1,.18,0,-.4,.229,'#b6c0a0',38)
-
-  await yieldToBrowser()
-  buildProductExterior(cover,solar,{box,cylinder,line,torus,print,screw},mat,grilleGeometry)
-  await yieldToBrowser()
-  // Radio antenna: flexible whip, gold SMA connector and mounting boss.
-  box(radio,.16,.4,.35,mat.black,1.04,-.62,.02,.04)
-  cylinder(radio,.09,.21,mat.gold,1.22,-.61,.02,'x')
-  cylinder(radio,.09,.14,mat.black,1.36,-.55,.02,'y')
-  cylinder(radio,.055,1.68,mat.black,1.36,.28,.02,'y')
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),mat.black);tip.position.set(1.36,1.12,.02);radio.add(tip)
-  for(let i=0;i<5;i++)cylinder(radio,.073,.015,mat.rubber,1.36,-.39+i*.04,.02,'y')
-  for(const x of [-.42,.05,.52]){
-    const serial=print(power,'Li-ion 3.7V',.92,.14,x,-.55,.296,'#c8ded0',76);serial.rotation.z=Math.PI/2
-    print(power,'+ ',.22,.12,x,-.1,.29,'#e4eddd',170)
-  }
-  await detailDevice(group,parts,{box,cylinder,line,torus,print,screw},mat)
-  group.userData.parts=parts
-  return group
-}
-
-const grilleResponse=await fetch('assets/acoustic-grille.bin')
-if(!grilleResponse.ok)throw new Error('Could not load the acoustic grille')
-const grilleBuffer=await grilleResponse.arrayBuffer(),grilleComponents=grilleBuffer.byteLength/8
-const grilleGeometry=new THREE.BufferGeometry()
-grilleGeometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(grilleBuffer,0,grilleComponents),3))
-grilleGeometry.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(grilleBuffer,grilleComponents*4,grilleComponents),3))
-const node = await createNode()
-const pivot = new THREE.Group();pivot.add(node);scene.add(pivot)
-const parts = node.userData.parts
-await batchComponentMeshes(parts)
+const gltf=await new GLTFLoader().parseAsync(modelBuffer,'')
+const node=gltf.scene.getObjectByName('Veridian')
+const parts=Object.fromEntries(node.children.map(part=>[part.name,part]))
+const mat={}
+let bumpTexture
+node.traverse(mesh=>{
+  if(!mesh.isMesh)return
+  const material=mesh.material
+  if(material.userData.print&&!material.map)material.map=createTextTexture(...material.userData.print)
+  if(material.userData.surface){bumpTexture??=surfaceTexture();material.bumpMap=bumpTexture;material.bumpScale=.003}
+  if(material.name==='led')mat.led=material
+})
+const pivot=new THREE.Group();pivot.add(node);scene.add(pivot)
 const basePositions = Object.fromEntries(Object.entries(parts).map(([k,p])=>[k,p.position.clone()]))
 const exploded = {
   cover: new THREE.Vector3(-3.8,-.1,1.5),
@@ -275,8 +135,8 @@ let width=innerWidth,height=innerHeight,mobile=false,target=0,p=0,mouseX=0,mouse
 const scrollMotion={value:0,velocity:0}
 
 const desktopPoses=[
-  {p:0,x:0,y:-.08,z:0,rx:-.14,ry:-.48,rz:-.16,s:1.04,dist:10.9},
-  {p:.12,x:.2,y:-.06,z:0,rx:.04,ry:.66,rz:.16,s:1.04,dist:10.6},
+  {p:0,x:1.75,y:-.08,z:0,rx:-.14,ry:-.48,rz:-.16,s:.95,dist:11.5},
+  {p:.12,x:1.85,y:-.06,z:0,rx:.04,ry:.66,rz:.16,s:.98,dist:11.5},
   {p:.24,x:2.05,y:-.04,z:0,rx:-.13,ry:-.62,rz:.06,s:1.08,dist:11.8},
   {p:.34,x:.55,y:-.22,z:0,rx:.18,ry:-.74,rz:-.04,s:.94,dist:12.5},
   {p:.415,x:.35,y:-.35,z:0,rx:.15,ry:-.4,rz:.025,s:.95,dist:13.4},
@@ -288,8 +148,8 @@ const desktopPoses=[
   {p:1,x:2.05,y:-.15,z:0,rx:-.08,ry:-.4,rz:.07,s:1.06,dist:12.3},
 ]
 const mobilePoses=[
-  {p:0,x:0,y:-.4,z:0,rx:-.1,ry:-.5,rz:-.13,s:.85,dist:12.6},
-  {p:.12,x:0,y:-.4,z:0,rx:.02,ry:.48,rz:.09,s:.84,dist:12.6},
+  {p:0,x:0,y:-.95,z:0,rx:-.1,ry:-.5,rz:-.13,s:.72,dist:13},
+  {p:.12,x:0,y:-.95,z:0,rx:.02,ry:.48,rz:.09,s:.74,dist:13},
   {p:.24,x:.65,y:-1.2,z:0,rx:-.1,ry:-.5,rz:.04,s:.79,dist:13.2},
   {p:.34,x:0,y:-.8,z:0,rx:.12,ry:-.4,rz:0,s:.7,dist:15},
   {p:.505,x:0,y:-.65,z:0,rx:.08,ry:-.19,rz:0,s:.72,dist:20.8},
@@ -380,7 +240,9 @@ function animateParts(ex,t){
 }
 function updateScene(t){
   ;(mobile?mobileSample:desktopSample)(p,pose)
-  pivot.position.set(pose.x,pose.y+(reduced?0:Math.sin(t*.78)*.04),pose.z)
+  const opening=1-smooth(.12,.24,p)
+  const openingX=mobile?pose.x:pose.x*(1+opening*(width/height/1.6-1))
+  pivot.position.set(openingX,pose.y+(reduced?0:Math.sin(t*.78)*.04),pose.z)
   pivot.rotation.set(pose.rx+(reduced?0:my*.055+Math.sin(t*.62)*.012),pose.ry+(reduced?0:mx*.12+Math.sin(t*.47)*.027+bank*.06),pose.rz+bank*.045)
   pivot.scale.setScalar(pose.s)
   camera.position.set(reduced?0:Math.sin(p*Math.PI*3)*.1+mx*.06,.15+(reduced?0:Math.sin(p*Math.PI*2)*.09+my*.025),pose.dist)
@@ -425,6 +287,8 @@ function frame(time){
   if(!active||!ready)return
   const frameStarted=performance.now()
   if(resizePending){resizePending=false;resize()}
+  // Read the current position on the first pass as well as on scroll events.
+  target=clamp((window.scrollY-scrollTop)/scrollSpan)
   const dt=Math.min(.12,last?(time-last)/1000:1/60);last=time
   const damp=1-Math.exp(-dt*12)
   if(reduced){scrollMotion.value=p=target;scrollMotion.velocity=0}else p=followProgress(scrollMotion,target,dt)
@@ -434,21 +298,18 @@ function frame(time){
   updateScene(animationTime)
   renderer.info.reset()
   renderer.render(scene,camera)
-  profiler.frame(time,performance.now()-frameStarted,renderer.info.render.calls)
+  profiler.frame(time,performance.now()-frameStarted,renderer.info.render.calls,p,target)
   if(!reduced||p!==target||resizePending)schedule()
 }
 async function start(){
   // Establish the current scroll position before revealing the model. In
   // particular, browser scroll restoration must never animate from zero.
   width=0;height=0;resize();scrollMotion.value=p=target;scrollMotion.velocity=0;updateScene(0)
-  Object.values(parts).forEach(part=>part.visible=true)
-  // Compile and upload all hardware while the static first-frame image is on
-  // screen, including materials that are first exposed later in the teardown.
-  await renderer.compileAsync(scene,camera)
+  // Submit the current frame immediately. A whole-model compilation promise
+  // must never hold the opening animation behind a static loading image.
   renderer.render(scene,camera)
   // Promote a complete, current frame. Keep the poster underneath until the
   // canvas has been painted, even when the visitor scrolls during preparation.
-  await new Promise(requestAnimationFrame)
   readScroll()
   lastExploded=-1;scrollMotion.value=p=target;scrollMotion.velocity=0;updateScene(0);renderer.render(scene,camera)
   profiler.ready()
@@ -459,6 +320,16 @@ async function start(){
   root.classList.add('is-ready')
   dispatchEvent(new Event('canopy:scene-ready'))
   schedule()
+  // Prepare the remaining materials one assembly at a time while the opening
+  // model is already live and following the visitor's first scroll.
+  requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+    try{
+      for(const part of Object.values(parts)){
+        await yieldToBrowser()
+        await renderer.compileAsync(part,camera,scene)
+      }
+    }catch(error){console.warn('Veridian material warm-up was skipped',error)}
+  }))
 }
 start().catch(error=>{
   console.error('Canopy renderer could not start',error)

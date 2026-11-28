@@ -4,6 +4,8 @@ const root=document.documentElement,story=document.querySelector('.scroll-story'
 const panels=Object.fromEntries([...document.querySelectorAll('[data-panel]')].map(el=>[el.dataset.panel,el]))
 const present=createPanelPresenter(panels)
 const night=document.querySelector('.background-night'),moss=document.querySelector('.background-moss')
+const poster=document.querySelector('.model-poster img')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 let pending=0,span=1,start=0,live=false
 
 function measure(){
@@ -19,6 +21,12 @@ function paintPoster(){
   night.style.opacity=dark.toFixed(3)
   moss.style.opacity=storyBlend(.12,.25,progress).toFixed(3)
   root.style.setProperty('--contrast',dark>.5?'#e5e9d4':'#25362b')
+  // Give immediate scroll feedback while the first live frame is prepared.
+  // These are the opening pose's projected position and scale, not a scroll gate.
+  const travel=storyBlend(0,.24,progress),mobile=stage.clientWidth<801
+  poster.style.transform=mobile
+    ?`translate(-50%,${6+travel*9}svh) scale(${.82-travel*.06}) rotate(${reduced?0:travel*8}deg)`
+    :`translateX(calc(-50% + ${17+travel*3}vw)) scale(${.87+travel*.04}) rotate(${reduced?0:travel*8}deg)`
 }
 function schedulePoster(){if(!live&&!pending)pending=requestAnimationFrame(paintPoster)}
 function resizePoster(){measure();schedulePoster()}
@@ -42,9 +50,7 @@ document.querySelectorAll('a[href="#unpack"]').forEach(link=>link.addEventListen
 addEventListener('canopy:scene-ready',stopPoster,{once:true})
 addEventListener('pageshow',()=>{if(!live){measure();paintPoster()}})
 
-requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  import('./scene.js?v=motion-9').catch(error=>{
+import('./scene.js?v=first-scroll-2').catch(error=>{
     console.error('Veridian could not load',error)
     document.querySelector('.fallback').hidden=false
-  })
-}))
+})

@@ -1,6 +1,24 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
+export function createTextTexture(text,color='#dce6bd',size=50){
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.font=`600 ${size/2}px Arial`;ctx.fillText(text,256,64)
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace
+  return texture
+}
+
+export async function loadCompressedAsset(url){
+  const response=await fetch(url)
+  if(!response.ok)throw new Error(`Could not load ${url}`)
+  const buffer=await response.arrayBuffer(),bytes=new Uint8Array(buffer)
+  if(bytes[0]!==0x1f||bytes[1]!==0x8b)return buffer
+  const stream=new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))
+  return new Response(stream).arrayBuffer()
+}
+
 // Keep input and paint responsive while the model is prepared behind its poster.
 export function yieldToBrowser(){
   return globalThis.scheduler?.yield?globalThis.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0))
@@ -18,7 +36,7 @@ export function createFrameProfiler(){
   const round=value=>Math.round(value*10)/10
   return {
     ready(){readyMs=round(performance.now());firstPaintMs=round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime??0)},
-    frame(time,renderMs,drawCalls){
+    frame(time,renderMs,drawCalls,progress,target){
       if(last){
         samples.push(time-last);cpu.push(renderMs);calls.push(drawCalls);total++
         if(samples.length>600){samples.shift();cpu.shift();calls.shift()}
@@ -27,7 +45,7 @@ export function createFrameProfiler(){
       if(time-published<500||!samples.length)return
       published=time
       const recent=samples.slice(-180),recentCpu=cpu.slice(-180)
-      output.dataset.stats=JSON.stringify({firstPaintMs,readyMs,samples:total,fps:round(1000/(recent.reduce((a,b)=>a+b,0)/recent.length)),frameP50:round(percentile(recent,.5)),frameP95:round(percentile(recent,.95)),cpuP50:round(percentile(recentCpu,.5)),cpuP95:round(percentile(recentCpu,.95)),slowFrames:recent.filter(v=>v>25).length,drawCalls:Math.round(percentile(calls.slice(-180),.5)),longTasks})
+      output.dataset.stats=JSON.stringify({firstPaintMs,readyMs,progress,target,samples:total,fps:round(1000/(recent.reduce((a,b)=>a+b,0)/recent.length)),frameP50:round(percentile(recent,.5)),frameP95:round(percentile(recent,.95)),cpuP50:round(percentile(recentCpu,.5)),cpuP95:round(percentile(recentCpu,.95)),slowFrames:recent.filter(v=>v>25).length,drawCalls:Math.round(percentile(calls.slice(-180),.5)),longTasks})
     },
   }
 }

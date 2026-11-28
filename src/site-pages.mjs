@@ -52,7 +52,7 @@ export function renderPage(page){
   <meta name="description" content="${page.description}">
   <title>${page.label} | ${page.slug==='team'?'Canopy':'Veridian by Canopy'}</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23263428'/%3E%3Cpath d='M17 39Q32 9 47 39Q32 27 17 39' fill='%23d9e6b0'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=structure-1">
+  <link rel="stylesheet" href="styles.css?v=first-scroll-2">
   <script src="site.js?v=structure-1" defer></script>
   ${page.slug==='team'?'<script src="globe.js?v=3" defer></script>':''}
 </head>

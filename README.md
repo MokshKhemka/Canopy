@@ -25,13 +25,17 @@ Open [http://127.0.0.1:4174/](http://127.0.0.1:4174/). After an edit, run `npm r
 | `src/styles/` | Home, navigation, and content styles, bundled into one stylesheet |
 | `src/home-entry.js`, `src/scene.js` | Lightweight loading handoff and 3D scene |
 | `src/motion.js`, `src/render-utils.js` | Shared animation and rendering helpers |
-| `src/device-detail.js`, `src/product-exterior.js` | Product geometry and materials |
+| `src/product-model.js`, `src/device-detail.js`, `src/product-exterior.js` | Build-time product geometry and materials |
 | `src/globe.js`, `src/expansion-map.mjs`, `src/world-points.json` | Team globe and proposed expansion map |
-| `public/assets/` | Original images, fonts, logo, and downloadable project overview |
-| `scripts/build.mjs` | Generates pages, bundles scripts, copies assets, and creates the grille mesh |
+| `public/assets/` | Original images, fonts, logo, prepared studio lighting, and downloadable project overview |
+| `scripts/build.mjs` | Generates pages, bundles scripts, and prepares the complete product model |
 | `dist/` | Generated website. Recreated by the build and excluded from Git |
 
 The build preserves the stylesheet order and keeps the heavy 3D renderer separate from the initial page load. Edit `src/` and `public/`; changes made directly in `dist/` are overwritten.
+
+The complete 13-part product model is generated as `dist/assets/veridian.glb.gz`. Studio lighting is stored in `public/assets/studio-light.bin.gz`. The browser decompresses these assets and restores the text and surface textures, avoiding geometry construction and environment-map generation during the first scroll. The scroll poses and exploded assembly animation remain live Three.js code.
+
+To recapture the studio lighting, build the site, run `node scripts/bake-lighting.mjs`, then open `/bake-lighting.html` on the local server. Save the generated download to `public/assets/studio-light.bin.gz` and rebuild. The capture page is excluded from the normal website build.
 
 ## Routes
 

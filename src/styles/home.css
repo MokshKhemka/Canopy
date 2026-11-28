@@ -32,6 +32,10 @@ html{scroll-behavior:auto}
 .scene-restored #scene{transition:none}
 .is-ready.scene-restored .model-poster{opacity:0;transition:none}
 .hero{opacity:1}
+.hero{z-index:4}
+.hero h1{top:48%;left:3.2vw;transform:translateY(-50%);font-size:clamp(100px,14.4vw,280px);letter-spacing:-.075em}
+.model-poster img{transform:translateX(calc(-50% + 17vw)) scale(.87)}
+@media(max-width:800px){.hero-top{top:max(142px,17svh)}.hero h1{top:max(224px,32svh);left:50%;transform:translate(-50%,-50%);font-size:25vw}.model-poster img{transform:translate(-50%,6svh) scale(.82)}}
 .annotation{left:0;top:0;will-change:transform,opacity}
 .background-moss,.background-night{will-change:opacity}
 .chapter-line i{width:100%;transform:scaleX(0);transform-origin:left;will-change:transform}
