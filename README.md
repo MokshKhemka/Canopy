@@ -39,6 +39,8 @@ Home, Technology, Field & impact, Business, and Team are in the main navigation.
 
 The site is static and can be served from `dist/` at the root of a domain. No backend, API keys, or sign-in is required. Root-relative links assume a root deployment rather than a GitHub Pages project subdirectory.
 
+For Vercel, import this repository with the root directory left at the repository root. `vercel.json` selects the static-site preset, installs with `npm ci`, runs `npm run build`, and serves `dist/`. The source `public/` folder contains assets only and is not the finished website.
+
 ## Project resources
 
 The checked-in overview PDF is ready to serve. To regenerate it after editing its content, install ReportLab, run `python3 scripts/create-overview.py`, then rebuild. ReportLab is only needed for this optional step.
