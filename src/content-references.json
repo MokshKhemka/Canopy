@@ -1,0 +1,27 @@
+{
+  "reviewed": "2026-11-27",
+  "brand": {"team": "Canopy", "product": "Veridian", "source": "Team name and product name confirmed by the user."},
+  "motion_reference": "21st.dev community components: globe labels, animated maps and scroll timelines. Native SVG, Canvas and CSS motion adapted to the existing static site.",
+  "guidance": {
+    "url": "https://conrad.spacecenter.org/wp-content/uploads/2026/08/2026-2027-Conrad-Challenge-Student-Guide-Official.pdf",
+    "pages": [12, 13],
+    "application": "Team narrative, visible innovation model, cohesive brand and direct access. Supporting content explains the opportunity, differentiation, evidence, customers, business approach and development priorities."
+  },
+  "team_site_examples": [
+    {
+      "url": "https://phoenix-signal.com/home/",
+      "observed": "Clear product introduction, mission, team story, future direction and contact navigation."
+    },
+    {
+      "url": "https://adenergetics.tech/",
+      "observed": "Product demonstration, team profiles, video, roadmap, validation discussion and a downloadable technical resource."
+    }
+  ],
+  "technical_context": [
+    "https://birdnet.cornell.edu/tools/",
+    "https://www.wildlifeacoustics.com/uploads/user-guides/Song_Meter_Mini_2_User_Guide_mobile-friendly_2024-04-18-en.pdf"
+  ],
+  "editing": "General public copy, anonymous team locations and optional media are in src/site-content.mjs. Run npm run build after editing. Fieldwork and Impact share fieldwork.html; impact.html redirects for existing links.",
+  "globe_geometry": "Natural Earth public-domain 110m land polygons, sampled into src/world-points.json. Source: https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson",
+  "content_policy": "Do not invent test results, customers, endorsements, partnerships or financial forecasts. Default illustrations are conceptual artwork."
+}

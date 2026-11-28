@@ -1,0 +1,46 @@
+# Canopy / Veridian
+
+Canopy is the team. Veridian is our bioacoustic field-node project for the Conrad Challenge. This site includes the scroll-driven 3D product story, technology demos, field and impact map, business overview, and anonymous global team globe.
+
+## Run locally
+
+Requires Node.js 20 or later and Python 3.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Open [http://127.0.0.1:4174/](http://127.0.0.1:4174/). After an edit, run `npm run build` and reload. Stop the server with Ctrl+C.
+
+## Files
+
+| Location | Purpose |
+| --- | --- |
+| `src/home.html` | Homepage markup |
+| `src/site-pages.mjs`, `src/hub-content.mjs` | Shared page templates and inner-page content |
+| `src/site-content.mjs` | Team locations, story, field introduction, and optional media |
+| `src/site.js` | Navigation, smooth scrolling, and inner-page interactions |
+| `src/styles/` | Home, navigation, and content styles, bundled into one stylesheet |
+| `src/home-entry.js`, `src/scene.js` | Lightweight loading handoff and 3D scene |
+| `src/motion.js`, `src/render-utils.js` | Shared animation and rendering helpers |
+| `src/device-detail.js`, `src/product-exterior.js` | Product geometry and materials |
+| `src/globe.js`, `src/expansion-map.mjs`, `src/world-points.json` | Team globe and proposed expansion map |
+| `public/assets/` | Original images, fonts, logo, and downloadable project overview |
+| `scripts/build.mjs` | Generates pages, bundles scripts, copies assets, and creates the grille mesh |
+| `dist/` | Generated website. Recreated by the build and excluded from Git |
+
+The build preserves the stylesheet order and keeps the heavy 3D renderer separate from the initial page load. Edit `src/` and `public/`; changes made directly in `dist/` are overwritten.
+
+## Routes
+
+Home, Technology, Field & impact, Business, and Team are in the main navigation. Project resources remain at `media.html`, linked from the footer. `impact.html` redirects to `fieldwork.html#why-it-matters` for existing links.
+
+The site is static and can be served from `dist/` at the root of a domain. No backend, API keys, or sign-in is required. Root-relative links assume a root deployment rather than a GitHub Pages project subdirectory.
+
+## Project resources
+
+The checked-in overview PDF is ready to serve. To regenerate it after editing its content, install ReportLab, run `python3 scripts/create-overview.py`, then rebuild. ReportLab is only needed for this optional step.
+
+Research sources, asset provenance, and content guidance are recorded in `src/content-references.json`. Team names, test results, deployments, endorsements, and financial forecasts should only be added when confirmed. Reduced-motion preferences are respected throughout the site.

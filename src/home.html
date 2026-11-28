@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e7eddd">
+  <meta name="description" content="A listening post for the living world. Explore Veridian, the bioacoustic field node created by team Canopy.">
+  <title>Veridian by Canopy | A forest, heard.</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23263428'/%3E%3Cpath d='M17 39Q32 9 47 39Q32 27 17 39' fill='%23d9e6b0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=structure-1">
+  <link rel="preload" as="image" href="assets/product-poster-desktop.webp" media="(min-width:801px)">
+  <link rel="preload" as="image" href="assets/product-poster-mobile.webp" media="(max-width:800px)">
+  <script src="site.js?v=structure-1" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip" href="#unpack">Skip to the hardware</a>
+  <!-- SITE_HEADER -->
+  <main id="top">
+    <section class="scroll-story" aria-label="An animated introduction to Veridian by team Canopy">
+      <div class="stage">
+        <div class="background background-light"></div>
+        <div class="background background-moss"></div>
+        <div class="background background-night"></div>
+        <img id="forest-scene" src="assets/forest-background.webp" width="936" height="585" alt="" aria-hidden="true" decoding="async">
+        <div class="grain" aria-hidden="true"></div>
+
+        <article class="panel hero" data-panel="hero">
+          <div class="hero-top"><span>VERIDIAN / BY TEAM CANOPY</span><p>Nature is talking.<br>We’re listening.</p></div>
+          <h1 class="product-name">Veridian</h1>
+          <div class="hero-bottom"><p>Ecological intelligence.<br>Quietly, in the field.</p><span class="scroll-hint"><i></i> SCROLL TO EXPLORE</span><p class="hero-footnote">SOLAR POWERED<br>CONNECTED BY SOUND</p></div>
+        </article>
+
+        <article class="panel listen" data-panel="listen">
+          <p class="eyebrow">01 / TUNE IN</p>
+          <h2>Life has<br>a rhythm.</h2>
+          <p class="body-copy">A call. A response. A moment of silence.<br>Veridian listens to the relationships<br>that make a forest a forest.</p>
+          <div class="audio-meter"><span class="live-dot"></span><span>THE LIVING SOUNDSCAPE</span><div class="meter-bars" aria-hidden="true"></div></div>
+        </article>
+
+        <article class="panel unpack" data-panel="unpack" id="unpack">
+          <p class="eyebrow">02 / LOOK INSIDE</p>
+          <h2>A field lab. <span>Unpacked.</span></h2>
+          <p class="unpack-caption">ACOUSTICS · COMPUTE · STORAGE · RADIO · POWER</p>
+        </article>
+
+        <article class="panel transmit" data-panel="transmit">
+          <p class="eyebrow">03 / SEND THE SIGNAL</p>
+          <h2>Something<br>has changed.</h2>
+          <p class="body-copy">When the soundscape shifts,<br>a small signal travels a long way.<br>From the forest to the people protecting it.</p>
+          <p class="signal-line"><span>FIELD NODE</span><i></i><span>LORAWAN</span><i></i><span>RANGER</span></p>
+        </article>
+
+        <article class="panel together" data-panel="together">
+          <p class="eyebrow">04 / THE BIGGER PICTURE</p>
+          <h2>A forest,<br><em>heard.</em></h2>
+          <p class="body-copy">Rooted in the forest.<br>Connected by sound.</p>
+          <button class="replay" type="button">Take another look <span>↗</span></button>
+        </article>
+
+        <picture class="model-poster" aria-hidden="true"><source media="(max-width:800px)" srcset="assets/product-poster-mobile.webp"><img src="assets/product-poster-desktop.webp" alt="" fetchpriority="high"></picture>
+        <canvas id="scene" aria-label="Detailed three-dimensional Veridian field node and exploded internals: enclosure, gasket, acoustic board, controller, memory, radio, power electronics, battery pack, chassis and fasteners"></canvas>
+        <div class="sound-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="annotations" aria-hidden="true"></div>
+        <div class="scene-status"><span class="status-mark">●</span><span class="status-text">VERIDIAN / FIELD NODE</span></div>
+        <div class="chapter"><span class="chapter-current">01</span><span class="chapter-line"><i></i></span><span>05</span></div>
+        <span class="pointer-hint">MOVE TO LOOK AROUND</span>
+        <p class="fallback" hidden>The 3D preview needs WebGL. Try opening this page in a current browser.</p>
+      </div>
+    </section>
+    <!-- SITE_DIRECTORY -->
+  </main>
+  <script type="module" src="home-entry.js?v=structure-1"></script>
+</body>
+</html>
