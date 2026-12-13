@@ -25,7 +25,7 @@ STYLES = {
     'intro': ParagraphStyle('intro', fontName='CanopySans', fontSize=11, leading=16, textColor=MUTED),
     'heading': ParagraphStyle('heading', fontName='CanopyBold', fontSize=11, leading=15, textColor=INK, spaceAfter=9),
     'body': ParagraphStyle('body', fontName='CanopySans', fontSize=9.5, leading=13, textColor=MUTED, spaceAfter=8),
-    'metric': ParagraphStyle('metric', fontName='CanopySans', fontSize=24, leading=28, textColor=INK),
+    'metric': ParagraphStyle('metric', fontName='CanopySans', fontSize=21, leading=27, textColor=INK),
     'label': ParagraphStyle('label', fontName='CanopySans', fontSize=8, leading=12, textColor=MUTED),
     'note': ParagraphStyle('note', fontName='CanopySans', fontSize=8, leading=12, textColor=MUTED),
 }
@@ -63,18 +63,18 @@ def page_frame(canvas, doc):
     canvas.drawString(40, 38, 'Source: team-supplied Canopy project brief. Design and ecological research context.')
     canvas.restoreState()
 
-story = [p('Veridian.<br/>A forest, heard.', 'title'), p('Veridian is a bioacoustic field-node concept created by team Canopy, turning local soundscape changes into contextual signals for conservation teams.', 'intro'), Spacer(1, 22)]
-metrics = Table([[p('Sense', 'metric'), p('Context', 'metric'), p('Review', 'metric'), p('Insight', 'metric')], [p('acoustic input', 'label'), p('site baseline', 'label'), p('human interpretation', 'label'), p('ecological questions', 'label')]], colWidths=[128.8]*4)
+story = [p('Veridian.<br/>A forest, heard.', 'title'), p('Small AI sensors that listen to the forest and detect early when a threatened species starts declining. Created by team Canopy for the Conrad Challenge.', 'intro'), Spacer(1, 22)]
+metrics = Table([[p('Listen', 'metric'), p('Identify', 'metric'), p('Compare', 'metric'), p('Review', 'metric')], [p('bird vocalisations', 'label'), p('species record', 'label'), p('detections over time', 'label'), p('field knowledge', 'label')]], colWidths=[128.8]*4)
 metrics.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),LIGHT),('LEFTPADDING',(0,0),(-1,-1),14),('RIGHTPADDING',(0,0),(-1,-1),10),('TOPPADDING',(0,0),(-1,0),14),('BOTTOMPADDING',(0,1),(-1,-1),14)]))
 story += [metrics, Spacer(1, 18)]
 content = Table([
-    [block('THE QUESTION', 'Species presence and abundance tell an essential part of the story. Veridian explores how acoustic relationships can add context: what responds, what overlaps and how a familiar rhythm changes.'), block('THE APPROACH', 'MEMS microphones and an ESP32-S3 process acoustic features locally. A site-specific baseline supports anomaly review. Lightweight alerts travel through LoRaWAN to a gateway and a human review dashboard.')],
-    [block('THE LANDSCAPE', '<b>Rajaji National Park, Uttarakhand, India.</b><br/>The Shivalik forest landscape brings the ecological question into focus. Time of day, weather, habitat and nearby activity all shape what a listening node hears.'), block('THE CONTEXT', 'A useful signal belongs to a place. Site history and environmental conditions give an acoustic change meaning, while local knowledge helps connect an observation to a question worth investigating.')],
-    [block('FIELD DESIGN', 'A 5V / 6W solar panel, rechargeable power, a protected enclosure and non-permanent strap mounting are part of the design. Local processing reduces the need for continuous raw-audio transmission.'), block('THE PURPOSE', 'Give conservation teams a better starting point for investigating change. Veridian aims to focus attention, extend monitoring effort and keep ecological interpretation and decisions in human hands.')],
+    [block('THE PROBLEM', 'A short field visit records one moment. Threatened species need sustained attention, and changes can develop between visits. Repeated listening adds a longer record to the observations made by people on the ground.'), block('HOW IT WORKS', 'Microphones capture bird vocalisations. AI recognition connects calls to a species. Repeated observations show how detections change over time. A sustained drop becomes a signal for human review and field investigation.')],
+    [block('THE NODE', 'The control and radio platform is a Heltec WiFi LoRa 32 V3, combining an ESP32-S3 controller and SX1262 LoRa radio. Compact detection records connect field nodes to a shared gateway.'), block('READING THE SIGNAL', 'Fewer detections do not automatically mean fewer birds. Weather, season, time of day and recording quality can change what a microphone hears. Local conditions and field knowledge give a change its meaning.')],
+    [block('INTENDED IMPACT', 'Notice a sustained change earlier. Give conservation teams a clearer question to investigate. Build a species record between field visits, keeping ecological interpretation and decisions with practitioners.'), block('THE TEAM', 'Canopy is the team behind Veridian: five students across France, India, Dubai and the United States. We are building the project together for the Conrad Challenge, connected across different home bases and time zones.')],
 ], colWidths=[257.6,257.6])
 content.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(0,-1),0),('RIGHTPADDING',(0,0),(0,-1),20),('LEFTPADDING',(1,0),(1,-1),20),('RIGHTPADDING',(1,0),(1,-1),0),('TOPPADDING',(0,0),(-1,-1),6),('BOTTOMPADDING',(0,0),(-1,-1),8),('LINEBEFORE',(1,0),(1,-1),.5,LINE)]))
-story += [content, Spacer(1, 12), p('Design principle: listen with minimum intrusion, share only useful context and keep decisions with the people protecting the landscape.', 'note')]
+story += [content, Spacer(1, 12), p('Design principle: listen consistently, compare carefully and keep decisions with the people protecting the forest.', 'note')]
 DEST.parent.mkdir(parents=True, exist_ok=True)
-doc = SimpleDocTemplate(str(DEST), pagesize=A4, rightMargin=40, leftMargin=40, topMargin=115, bottomMargin=68, title='Veridian | Project Overview', author='Canopy', subject='Acoustic field-node design and the Rajaji landscape')
+doc = SimpleDocTemplate(str(DEST), pagesize=A4, rightMargin=40, leftMargin=40, topMargin=115, bottomMargin=68, title='Veridian | Project Overview', author='Canopy', subject='AI sensors, birdsong and earlier signs of threatened-species decline')
 doc.build(story, onFirstPage=page_frame, onLaterPages=page_frame)
 print(DEST)

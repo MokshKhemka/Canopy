@@ -1,11 +1,13 @@
-// General public copy and optional media. Run npm run build after editing.
+// Confirmed public project copy. Run npm run build after editing.
 export const siteContent={
+  product:{
+    description:'Small AI sensors that listen to the forest and detect early when a threatened species starts declining.',
+  },
   team:{
-    email:'',
     story:[
-      'When one of us is starting the day, another is closing a laptop. Canopy lives in the overlap: a shared screen, a stubborn question, and a team picking up where the last person left off.',
-      'We first worked together against a four-to-five-day competition deadline. The slides had an end date. The question didn’t: what could a forest’s relationships tell us that a species count alone might miss?',
-      'That question outlasted the deadline. Today it has a name: Veridian, built by our team, Canopy. Five students. Four countries. One reason to keep listening.',
+      'A forest can change between visits. A bird that was easy to hear can become harder to find. Our question is simple: could small sensors help people notice that change earlier?',
+      'Canopy brings five students together across France, India, Dubai and the United States. Our work moves between time zones, shared screens and different perspectives on the same problem.',
+      'Veridian is what we are building together for the Conrad Challenge: AI sensors that turn birdsong into a reason to look closer. Different home bases. One shared purpose.',
     ],
     locations:[
       {label:'France',latitude:46.6,longitude:2.2},
@@ -14,9 +16,5 @@ export const siteContent={
       {label:'New York',latitude:40.7,longitude:-74},
       {label:'San Francisco',latitude:37.7749,longitude:-122.4194},
     ],
-  },
-  media:{videoUrl:'',benchPhoto:'',fieldPhoto:''},
-  fieldwork:{
-    overview:'Rajaji National Park, Uttarakhand, India. A Shivalik forest landscape that brings Veridian’s central question into focus: how do we understand a living ecosystem beyond the species we can count?',
   },
 }

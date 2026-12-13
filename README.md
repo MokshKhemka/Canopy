@@ -1,6 +1,6 @@
 # Canopy / Veridian
 
-Canopy is the team. Veridian is our bioacoustic field-node project for the Conrad Challenge. This site includes the scroll-driven 3D product story, technology demos, field and impact map, business overview, and anonymous global team globe.
+Canopy is the team. Veridian is our project for the Conrad Challenge: small AI sensors that listen to the forest and detect early when a threatened species starts declining. The site includes the scroll-driven 3D product story, an interactive explanation of species monitoring, field and impact content, a business overview, and our anonymous global team globe.
 
 ## Run locally
 
@@ -20,13 +20,13 @@ Open [http://127.0.0.1:4174/](http://127.0.0.1:4174/). After an edit, run `npm r
 | --- | --- |
 | `src/home.html` | Homepage markup |
 | `src/site-pages.mjs`, `src/hub-content.mjs` | Shared page templates and inner-page content |
-| `src/site-content.mjs` | Team locations, story, field introduction, and optional media |
+| `src/site-content.mjs` | Confirmed product description, team locations, and story |
 | `src/site.js` | Navigation, smooth scrolling, and inner-page interactions |
 | `src/styles/` | Home, navigation, and content styles, bundled into one stylesheet |
 | `src/home-entry.js`, `src/scene.js` | Lightweight loading handoff and 3D scene |
 | `src/motion.js`, `src/render-utils.js` | Shared animation and rendering helpers |
 | `src/product-model.js`, `src/device-detail.js`, `src/product-exterior.js` | Build-time product geometry and materials |
-| `src/globe.js`, `src/expansion-map.mjs`, `src/world-points.json` | Team globe and proposed expansion map |
+| `src/globe.js`, `src/world-points.json` | Team globe and land geometry |
 | `public/assets/` | Original images, fonts, logo, prepared studio lighting, and downloadable project overview |
 | `scripts/build.mjs` | Generates pages, bundles scripts, and prepares the complete product model |
 | `dist/` | Generated website. Recreated by the build and excluded from Git |

@@ -40,11 +40,11 @@ if(document.body.classList.contains('inner-page')){
   const pipeline=document.querySelector('[data-pipeline-demo]')
   if(pipeline){
     const steps=[
-      ['ACOUSTIC INPUT','Start with the soundscape.','Microphones capture the surrounding acoustic environment. Processing stays at the node, close to the source.','◌'],
-      ['ACOUSTIC CONTEXT','Give a call its context.','The classification design connects relevant calls with ecological roles, so an event can be considered alongside what surrounds it.','≋'],
-      ['SITE-SPECIFIC BASELINE','Learn what is typical here.','Expected species, response timing, frequency occupancy and temporal patterns help define the normal acoustic behaviour of a site.','∿'],
-      ['ANOMALY REVIEW','Look for a change in the pattern.','The scoring design compares acoustic features with the baseline, accounting for weather, time, noise and sensor quality.','⊙'],
-      ['HUMAN VERIFICATION','Share a signal worth reviewing.','Lightweight alert data travels via LoRaWAN to a gateway and dashboard. A ranger reviews the context and decides whether to investigate.','⌁'],
+      ['BIRDSONG','Listen to the forest.','Microphones capture bird vocalisations, creating acoustic observations that can be compared over time.','◌'],
+      ['AI RECOGNITION','Identify the species.','AI recognition associates bird calls with a species, turning a recording into a species-level observation.','≋'],
+      ['REPEATED OBSERVATIONS','Compare like with like.','Follow detections of the same species over time, alongside time of day, season and recording conditions.','∿'],
+      ['EARLY CHANGE','Notice a sustained drop.','A persistent reduction in detections becomes a signal for closer attention, rather than a claim that one quiet recording proves decline.','⊙'],
+      ['HUMAN REVIEW','Give people a reason to look closer.','Conservation teams review the evidence and local conditions before deciding what field follow-up is needed.','⌁'],
     ]
     const tabs=[...pipeline.querySelectorAll('[role="tab"]')]
     function select(index,focus=false){
@@ -71,9 +71,9 @@ if(document.body.classList.contains('inner-page')){
   const signal=document.querySelector('[data-signal-demo]')
   if(signal){
     const scenarios={
-      routine:['WITHIN BASELINE','A familiar dawn chorus.','In this example, activity follows the usual pattern for the site. A familiar signal adds to the record.','Context: time of day + site history'],
-      rain:['ENVIRONMENTAL CONTEXT','More sound. A weather explanation.','Rain raises broad acoustic energy. Considering the weather gives this change a different meaning.','Context: rain + broad-frequency noise'],
-      overlap:['HUMAN REVIEW','A pattern worth a closer look.','Overlap persists beyond the example baseline. It becomes a question for a person to investigate.','Context: frequency overlap + site baseline'],
+      routine:['FAMILIAR PATTERN','A species heard regularly.','Detections vary within the familiar range across repeated observations.','Compare the same species under comparable recording conditions.'],
+      rain:['CHECK THE CONDITIONS','A quieter recording, with context.','Rain and noise can make calls harder to detect. A temporary dip needs a recording-quality check before it is interpreted as a species change.','Recording conditions matter alongside the detection record.'],
+      decline:['PRIORITY FOR REVIEW','A sustained drop deserves attention.','Repeated detections fall below the familiar range. Veridian brings the pattern to people who can investigate what has changed.','A change in detections is an early-warning signal, not a population count.'],
     }
     function selectScenario(name){
       const data=scenarios[name]
@@ -83,7 +83,7 @@ if(document.body.classList.contains('inner-page')){
       const points=[]
       for(let i=0;i<=140;i++){
         const x=i*5,base=Math.sin(i*.58)*13+Math.sin(i*1.7)*7
-        const extra=name==='rain'?Math.sin(i*2.3)*27+Math.cos(i*.9)*15:name==='overlap'&&i>65?Math.sin(i*1.2)*34+Math.cos(i*.34)*20:0
+        const extra=name==='rain'&&i>45&&i<85?48+Math.sin(i*2.3)*8:name==='decline'&&i>60?Math.min(64,(i-60)*1.5):0
         points.push((i?'L':'M')+x+' '+(100+base+extra).toFixed(1))
       }
       const path=signal.querySelector('[data-signal-path]')
@@ -115,46 +115,6 @@ if(document.body.classList.contains('inner-page')){
     }),{threshold:.08,rootMargin:'0px 0px -20px 0px'})
     targets.forEach(target=>{target.setAttribute('data-reveal','');revealObserver.observe(target)})
   }
-  const player=document.querySelector('[data-expansion-map]')
-  if(!player)return
-  const steps=[...player.querySelectorAll('[data-expansion-step]')]
-  const content=[
-    ['INDIA','A starting point in India.','Local baselines. Field learning. A system shaped by its landscape.'],
-    ['ACROSS ASIA','Adapt to the next landscape.','Extend region by region, learning the rhythms of each new habitat.'],
-    ['WIDER ECOSYSTEMS','A wider world of listening.','Connect conservation settings across continents, with local context at every step.'],
-  ]
-  let stage=reduced.matches?2:0,elapsed=0,last=0,frame=0,visible=false,manual=false
-  const duration=6000
-  function progress(){steps.forEach((step,index)=>step.style.setProperty('--step-progress',index<stage?'1':index===stage?String(manual||reduced.matches?1:elapsed/duration):'0'))}
-  function showStage(index){
-    stage=index;player.dataset.stage=String(stage)
-    const [region,title,copy]=content[stage]
-    player.querySelector('[data-expansion-region]').textContent=region
-    player.querySelector('[data-expansion-title]').textContent=title
-    player.querySelector('[data-expansion-copy]').textContent=copy
-    steps.forEach((step,i)=>step.setAttribute('aria-pressed',String(i===stage)))
-    progress()
-  }
-  function loop(now){
-    frame=0
-    if(!visible||document.hidden||manual||reduced.matches)return
-    elapsed+=last?Math.min(80,now-last):0;last=now
-    if(elapsed>=duration){elapsed=0;showStage((stage+1)%content.length)}
-    progress();frame=requestAnimationFrame(loop)
-  }
-  function sync(){
-    cancelAnimationFrame(frame);last=0
-    if(visible&&!document.hidden&&!manual&&!reduced.matches)frame=requestAnimationFrame(loop)
-  }
-  steps.forEach((step,index)=>step.addEventListener('click',()=>{manual=true;elapsed=0;showStage(index);sync()}))
-  new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting;player.classList.toggle('map-in-view',visible)
-    if(!visible)manual=false
-    sync()
-  },{threshold:.15}).observe(player)
-  document.addEventListener('visibilitychange',sync)
-  reduced.addEventListener('change',()=>{elapsed=0;manual=false;showStage(reduced.matches?2:0);sync()})
-  showStage(stage)
 })()
 
 }

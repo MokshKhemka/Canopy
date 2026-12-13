@@ -3,28 +3,28 @@ import { renderHubContent, renderHeroAside, renderDirectory, renderFooter } from
 export const pages = [
   {
     slug:'technology',label:'Technology',title:'From the forest.<br>To a clearer picture.',
-    description:'Follow a sound through Veridian, from the acoustic field node to a human decision.',
-    introduction:'A call becomes a pattern. A pattern becomes a question worth investigating. Here is how Veridian connects the two.',
+    description:'How Veridian uses birdsong, AI recognition and repeated observations to flag early signs of threatened-species decline.',
+    introduction:'Listen for birdsong. Identify the species. Follow its detections over time. Bring a sustained change to the people who can investigate.',
   },
   {
-    slug:'fieldwork',label:'Field & impact',title:'A living forest.<br>A closer listen.',
-    description:'Rajaji, the ecological question behind Veridian and the value of a closer listen.',
-    introduction:'A landscape full of relationships. A soundscape that carries their traces. A better starting point for the people protecting it.',
+    slug:'fieldwork',label:'Field & impact',title:'Hear the change.<br>Look closer, earlier.',
+    description:'Why earlier signs of threatened-species decline matter, and how Veridian connects acoustic observations to conservation decisions.',
+    introduction:'A threatened species needs attention before its absence becomes obvious. Veridian uses repeated listening to help conservation teams spot a change worth investigating.',
   },
   {
     slug:'business',label:'Business',title:'A network to own.<br>Insight to build on.',
-    description:'Veridian’s hardware and subscription model, customers and route to growth.',
-    introduction:'A one-time field network. An ongoing intelligence service. Built around the organisations protecting our forests.',
+    description:'The conservation teams Veridian serves and the hardware and monitoring service behind the project.',
+    introduction:'Small sensors for the landscape. Species records for the people protecting it. A hardware and service model built around conservation work.',
   },
   {
     slug:'team',label:'Team',title:'Across borders.<br>For one planet.',
-    description:'Five students across four countries, connected by a shared ecological question.',
-    introduction:'Five students, based across France, India, Dubai and the United States. Different home bases. One shared ambition for the living world.',
+    description:'Canopy is a five-student team across four countries, building Veridian for the Conrad Challenge.',
+    introduction:'We are Canopy, the team behind Veridian. Five students across France, India, Dubai and the United States, building a way to notice threatened-species decline earlier.',
   },
   {
     slug:'media',label:'Resources',title:'The idea,<br>in focus.',hidden:true,
-    description:'Explore Veridian’s presentation, interactive model and project resources from team Canopy.',
-    introduction:'See the system. Explore the thinking. Take the essentials with you.',
+    description:'Download Veridian’s project overview and Canopy brand mark, and explore the research and hardware behind the project.',
+    introduction:'The project overview, the Canopy mark and the sources behind our approach. The essentials, together in one place.',
   },
 ]
 
@@ -52,8 +52,8 @@ export function renderPage(page){
   <meta name="description" content="${page.description}">
   <title>${page.label} | ${page.slug==='team'?'Canopy':'Veridian by Canopy'}</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23263428'/%3E%3Cpath d='M17 39Q32 9 47 39Q32 27 17 39' fill='%23d9e6b0'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=first-scroll-2">
-  <script src="site.js?v=structure-1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=species-1">
+  <script src="site.js?v=species-1" defer></script>
   ${page.slug==='team'?'<script src="globe.js?v=3" defer></script>':''}
 </head>
 <body class="inner-page" data-page="${page.slug}">
