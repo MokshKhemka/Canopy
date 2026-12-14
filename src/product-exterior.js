@@ -49,7 +49,7 @@ export function buildProductExterior(cover,solar,{box,cylinder,line,torus,print,
   }
   // The slim brow protects the acoustic opening and catches the studio rim light.
   box(cover,1.77,.055,.085,alloy,0,1.035,.666,.018)
-  print(cover,'DUAL CHANNEL / PASSIVE ACOUSTICS',1.55,.12,0,1.16,.651,'#b2bfa4',47)
+  print(cover,'BIRDSONG / PASSIVE ACOUSTICS',1.55,.12,0,1.16,.651,'#b2bfa4',47)
 
   // Small relief emblem, restrained lettering and a separate status strip.
   const leaf=new THREE.Shape()

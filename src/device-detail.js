@@ -49,7 +49,7 @@ export async function detailDevice(group,parts,{box,cylinder,line,torus,print,sc
     cylinder(microphones,.028,.009,mat.black,x,.65,.443)
     for(let i=0;i<3;i++)box(microphones,.035,.024,.012,solder,x-.075+i*.075,.52,.386,.004)
   }
-  print(microphones,'L     ·     ACOUSTIC ARRAY     ·     R',1.23,.13,0,.79,.369,'#b9cba9',48)
+  print(microphones,'ACOUSTIC INPUT',1.23,.13,0,.79,.369,'#b9cba9',48)
   for(const x of [-.61,.61])screw(microphones,x,.42,.38,true)
   const ribbonCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.33,.31),new THREE.Vector3(0,.16,.47),new THREE.Vector3(0,-.1,.46),new THREE.Vector3(0,-.2,.29)])
   const ribbonPos=[],ribbonUv=[],ribbonIdx=[]

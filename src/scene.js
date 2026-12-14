@@ -114,14 +114,14 @@ shadow.position.set(0,-2.3,-.2);scene.add(shadow)
 // Labels are projected from moving 3D anchors so they stay attached to each part.
 const labelLayer=document.querySelector('.annotations')
 const labelData=[
-  {part:'cover',title:'WEATHER SHELL',detail:'Moulded enclosure · Acoustic ports',anchor:[0,-1.32,.6],above:false},
-  {part:'board',title:'LOCAL INTELLIGENCE',detail:'ESP32-S3 · PSRAM · Edge processing',anchor:[0,-.98,.2],above:false},
-  {part:'power',title:'ENERGY STORAGE',detail:'Rechargeable lithium-ion cells',anchor:[0,-1.25,.2],above:false},
-  {part:'chassis',title:'ALUMINIUM CARRIER',detail:'Stand-offs · Serviceable chassis',anchor:[0,-1.35,0],above:false},
-  {part:'microphones',title:'ACOUSTIC ARRAY',detail:'Dual MEMS · Flex connection',anchor:[0,.92,.3],above:true},
-  {part:'radioBoard',title:'LORAWAN RADIO',detail:'SX1262 · Shielded RF module',anchor:[0,-.08,.3],above:true},
+  {part:'cover',title:'WEATHER SHELL',detail:'Protective enclosure · Acoustic input',anchor:[0,-1.32,.6],above:false},
+  {part:'board',title:'NODE CONTROL',detail:'ESP32-S3 · Sensing · Connectivity',anchor:[0,-.98,.2],above:false},
+  {part:'power',title:'ENERGY STORAGE',detail:'Rechargeable battery',anchor:[0,-1.25,.2],above:false},
+  {part:'chassis',title:'COMPONENT SUPPORT',detail:'Mounting · Internal structure',anchor:[0,-1.35,0],above:false},
+  {part:'microphones',title:'ACOUSTIC INPUT',detail:'Birdsong capture',anchor:[0,.92,.3],above:true},
+  {part:'radioBoard',title:'LORA RADIO',detail:'SX1262 · Radio connectivity',anchor:[0,-.08,.3],above:true},
   {part:'powerBoard',title:'POWER MANAGEMENT',detail:'Solar charging · Regulation · USB-C',anchor:[0,-.97,.2],above:false},
-  {part:'memory',title:'LOCAL BUFFER',detail:'Removable flash storage',anchor:[.4,.68,.3],above:true},
+  {part:'memory',title:'LOCAL BUFFER',detail:'Recording data',anchor:[.4,.68,.3],above:true},
 ]
 labelData.forEach(l=>{const el=document.createElement('div');el.className='annotation'+(l.above?' is-above':'');const title=document.createElement('span');title.className='annotation-title';title.textContent=l.title;const detail=document.createElement('span');detail.className='annotation-detail';detail.textContent=l.detail;el.append(title,detail);labelLayer.append(el);l.el=el;l.point=new THREE.Vector3(...l.anchor);l.projected=new THREE.Vector3();l.opacity=''})
 

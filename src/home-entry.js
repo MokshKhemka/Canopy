@@ -50,7 +50,7 @@ document.querySelectorAll('a[href="#unpack"]').forEach(link=>link.addEventListen
 addEventListener('canopy:scene-ready',stopPoster,{once:true})
 addEventListener('pageshow',()=>{if(!live){measure();paintPoster()}})
 
-import('./scene.js?v=first-scroll-2').catch(error=>{
+import('./scene.js?v=hardware-1').catch(error=>{
     console.error('Veridian could not load',error)
     document.querySelector('.fallback').hidden=false
 })

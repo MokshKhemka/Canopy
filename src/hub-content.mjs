@@ -24,7 +24,7 @@ function renderTeamGlobe(){
 }
 
 export function renderHeroAside(slug){
-  if(slug==='technology')return `<figure class="product-hero"><img src="assets/product-poster-desktop.webp" width="1440" height="900" alt="Veridian, the solar-powered acoustic field node by team Canopy."><figcaption>Veridian / field node by Canopy</figcaption></figure>`
+  if(slug==='technology')return `<figure class="product-hero"><img src="assets/product-poster-desktop.webp" width="1440" height="900" alt="Veridian system illustration by team Canopy."><figcaption>Veridian system illustration / Canopy</figcaption></figure>`
   if(slug==='fieldwork')return fieldMap()
   if(slug==='business')return renderBusinessModel()
   if(slug==='team')return renderTeamGlobe()
@@ -33,10 +33,15 @@ export function renderHeroAside(slug){
 
 function technology(){
   const architecture=cards([
-    ['IN THE FOREST','Birdsong is the starting point.','Microphones capture bird vocalisations. The Heltec WiFi LoRa 32 V3 provides the node’s control and LoRa radio platform.'],
+    ['IN THE FOREST','Birdsong is the starting point.','An INMP441 digital microphone captures bird vocalisations. The Heltec WiFi LoRa 32 V4 provides the node’s control and LoRa radio platform.'],
     ['ACROSS THE LANDSCAPE','A small signal travels further.','Compact detection records connect a species observation to its time and location. LoRa links the field nodes to a shared gateway.'],
     ['WITH THE FIELD TEAM','People give the signal meaning.','Conservation teams review a sustained change in detections alongside recording conditions and knowledge of the site.'],
   ],'architecture-flow connected-flow')
+  const hardware=cards([
+    ['INMP441 MICROPHONE','One protected sound path.','The acoustic design couples the microphone directly to one sound port through a small gasket. Fine mesh protects the opening from insects.'],
+    ['RECHARGEABLE POWER','Energy stored in the node.','A flat LiPo battery supplies the electronics. An external solar panel and charge controller support the node’s power system.'],
+    ['OUTDOOR DESIGN','Protect the recording.','A downward or side-facing sound port helps avoid pooling rain. Sealed cable entries and secure component mounting protect the connections and limit unwanted vibration.'],
+  ])
   const pipeline=`<div class="pipeline-demo" data-pipeline-demo><div class="pipeline-tabs" role="tablist" aria-label="Signal processing stages">${['Listen','Identify','Compare','Detect','Review'].map((name,i)=>`<button type="button" role="tab" id="pipeline-tab-${i}" data-pipeline-step="${i}" aria-selected="${i===0}" aria-controls="pipeline-panel" tabindex="${i===0?'0':'-1'}">${name}</button>`).join('')}</div><div class="pipeline-panel" id="pipeline-panel" role="tabpanel" aria-labelledby="pipeline-tab-0" tabindex="0"><span class="pipeline-glyph" aria-hidden="true">◌</span><div><p class="section-kicker" data-pipeline-label>BIRDSONG</p><h3 data-pipeline-title>Listen to the forest.</h3><p data-pipeline-copy>Microphones capture bird vocalisations, creating acoustic observations that can be compared over time.</p></div></div></div><p class="flow-caption">The goal is to notice a threatened species becoming less frequently detected, then give people a starting point for investigation.</p>`
   const demo=`<div class="signal-demo" data-signal-demo><div class="scenario-controls" role="group" aria-label="Explore species detection patterns"><button type="button" data-scenario="routine" aria-pressed="true">Typical detections</button><button type="button" data-scenario="rain" aria-pressed="false">Rain and noise</button><button type="button" data-scenario="decline" aria-pressed="false">Sustained drop</button></div><div class="signal-display"><div class="signal-plot"><div><span>SPECIES DETECTIONS OVER TIME</span><span>SCHEMATIC</span></div><svg viewBox="0 0 700 200" role="img" aria-label="Schematic species detection pattern compared with a typical range"><path d="M0 65H700V135H0Z" fill="currentColor" opacity=".07"/><path d="M0 100H700" stroke="currentColor" stroke-dasharray="4 7" opacity=".3"/><path data-signal-path d="M0 100H700" fill="none" stroke="currentColor" stroke-width="2"/></svg><p>Shaded band: typical detections. Lower on the chart: fewer detections.</p></div><div class="signal-result" aria-live="polite"><span class="signal-badge" data-signal-badge>FAMILIAR PATTERN</span><h3 data-signal-title>A species heard regularly.</h3><p data-signal-copy>Detections vary within the familiar range across repeated observations.</p><p class="signal-context" data-signal-context>Compare the same species under comparable recording conditions.</p></div></div></div>`
   const questions=`<div class="faq-list compact-questions">${[
@@ -45,6 +50,7 @@ function technology(){
     ['Does each sensor need internet?','LoRa connects the field nodes to a shared gateway. The gateway provides the onward connection for the monitoring record.'],
   ].map(([question,answer])=>`<details><summary>${question}</summary><p>${answer}</p></details>`).join('')}</div>`
   return section('THE SYSTEM','A call.<br>A record. A reason to look.',architecture,'Veridian connects acoustic sensing, AI recognition and a record of how species detections change.')+
+    section('INSIDE THE NODE','Small components.<br>A clear listening path.',hardware,'The selected hardware and acoustic design priorities behind each node.','','node-hardware')+
     section('HOW IT WORKS','From a bird’s song<br>to an earlier warning.',pipeline,'Follow the five steps from listening to human review.','','the-signal')+
     section('READING THE SIGNAL','A quieter pattern.<br>A question worth asking.',demo+questions,'This interactive explanation shows why a sustained drop must be read alongside recording conditions.','','signal-demo')+
     next('THE REASON TO LISTEN','Earlier attention.<br>Better-informed conservation.','/fieldwork.html','Explore Field & impact')
@@ -82,7 +88,7 @@ function team(){
 
 function media(){
   const resources=`<div class="resource-list">${[['/assets/canopy-executive-overview.pdf','PDF / PROJECT OVERVIEW','Veridian at a glance.','The purpose, the monitoring process and the team behind it.','Download PDF'],['/assets/canopy-brand-mark.svg','SVG / BRAND ASSET','The Canopy team mark.','The team’s tree symbol and wordmark in a scalable format.','Download SVG']].map(([href,label,title,copy,action])=>`<a href="${href}" download><div><span>${label}</span><h3>${title}</h3><p>${copy}</p></div><span class="resource-action">${action}</span></a>`).join('')}</div>`
-  const references=`<div class="reference-list">${[['https://www.ipbes.net/global-assessment','The bigger picture','IPBES Global Assessment on biodiversity and ecosystem services, 2019.'],['https://www.nature.com/articles/s41467-023-41693-w','The sound of an ecosystem','Müller et al., Nature Communications, 2023. Research on soundscapes and forest recovery.'],['https://birdnet.cornell.edu/','AI and bird vocalisations','Cornell Lab’s BirdNET project provides research and tools for recognising species by sound.'],['https://heltec.org/project/wifi-lora-32-v3','The control and radio platform','Heltec’s WiFi LoRa 32 V3 combines an ESP32-S3 controller and SX1262 LoRa radio.']].map(([href,title,copy])=>`<a href="${href}" target="_blank" rel="noopener"><h3>${title}</h3><p>${copy}</p></a>`).join('')}</div>`
+  const references=`<div class="reference-list">${[['https://www.ipbes.net/global-assessment','The bigger picture','IPBES Global Assessment on biodiversity and ecosystem services, 2019.'],['https://www.nature.com/articles/s41467-023-41693-w','The sound of an ecosystem','Müller et al., Nature Communications, 2023. Research on soundscapes and forest recovery.'],['https://birdnet.cornell.edu/','AI and bird vocalisations','Cornell Lab’s BirdNET project provides research and tools for recognising species by sound.'],['https://heltec.org/project/wifi-lora-32-v4','The control and radio platform','Heltec’s WiFi LoRa 32 V4 combines an ESP32-S3 controller and SX1262 LoRa radio.'],['https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf','The microphone','TDK InvenSense’s datasheet for the INMP441 digital microphone.']].map(([href,title,copy])=>`<a href="${href}" target="_blank" rel="noopener"><h3>${title}</h3><p>${copy}</p></a>`).join('')}</div>`
   return section('PROJECT RESOURCES','The essentials.<br>Ready to share.',resources,'','','resources')+
     section('GO A LITTLE DEEPER','The thinking<br>behind the listening.',references,'','split-section','research-context')
 }

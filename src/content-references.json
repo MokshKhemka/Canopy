@@ -1,11 +1,18 @@
 {
   "reviewed": "2026-12-13",
-  "brand": {"team": "Canopy", "product": "Veridian", "source": "Team name and product name confirmed by the user."},
+  "brand": {
+    "team": "Canopy",
+    "product": "Veridian",
+    "source": "Team name and product name confirmed by the user."
+  },
   "project_copy": "User-supplied team messages dated December 10 and 11, 2026: Veridian is small AI sensors that listen to the forest and detect early when a threatened species starts declining. No final performance or financial figures supplied.",
   "motion_reference": "21st.dev community components: globe labels and scroll motion. Native SVG, Canvas and CSS motion adapted to the existing static site.",
   "guidance": {
     "url": "https://conrad.spacecenter.org/wp-content/uploads/2026/08/2026-2027-Conrad-Challenge-Student-Guide-Official.pdf",
-    "pages": [12, 13],
+    "pages": [
+      12,
+      13
+    ],
     "application": "Team narrative, visible innovation model, cohesive brand and direct access. Supporting content explains the opportunity, differentiation, evidence, customers, business approach and development priorities."
   },
   "team_site_examples": [
@@ -20,10 +27,12 @@
   ],
   "technical_context": [
     "https://birdnet.cornell.edu/",
-    "https://heltec.org/project/wifi-lora-32-v3",
-    "https://www.wildlifeacoustics.com/uploads/user-guides/Song_Meter_Mini_2_User_Guide_mobile-friendly_2024-04-18-en.pdf"
+    "https://heltec.org/project/wifi-lora-32-v4",
+    "https://www.wildlifeacoustics.com/uploads/user-guides/Song_Meter_Mini_2_User_Guide_mobile-friendly_2024-04-18-en.pdf",
+    "https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf"
   ],
   "editing": "Confirmed product description, anonymous team locations and story are in src/site-content.mjs. Run npm run build after editing. Fieldwork and Impact share fieldwork.html; impact.html redirects for existing links. Resources contain only available downloads and research links.",
   "globe_geometry": "Natural Earth public-domain 110m land polygons, sampled into src/world-points.json. Source: https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson",
-  "content_policy": "Do not invent test results, customers, endorsements, partnerships or financial forecasts. Default illustrations are conceptual artwork."
+  "content_policy": "Do not invent test results, customers, endorsements, partnerships or financial forecasts. Default illustrations are conceptual artwork.",
+  "hardware_update": "Latest user-supplied node list: Heltec V4, one INMP441 microphone, flat LiPo battery, external solar panel and charge controller. Enclosure dimensions, material selection and IP65+ are design targets, not tested product specifications; solar components are not final."
 }
